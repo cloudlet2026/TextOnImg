@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'" />
+  <title>TextOnImg - 图片文字添加工具</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============ 左侧控制面板（固定 320px，对齐原版） ============ -->
+    <aside class="control-panel">
+
+      <section class="group">
+        <h2 class="group-title">图片加载</h2>
+        <button id="btn-load" class="btn btn-primary">加载图片</button>
+        <div id="image-info" class="hint">尚未加载图片</div>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">文字输入</h2>
+        <div class="row">
+          <label class="radio"><input type="radio" name="text-type" value="text" checked /> 普通文字</label>
+          <label class="radio"><input type="radio" name="text-type" value="latex" /> LaTeX公式</label>
+        </div>
+        <textarea id="text-input" rows="4" placeholder="输入要添加的文字..."></textarea>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">字体设置</h2>
+        <div class="row">
+          <span class="lbl">字体:</span>
+          <select id="font-family" class="grow"></select>
+        </div>
+        <div class="row">
+          <button id="btn-load-font" class="btn btn-small">加载TTF字体…</button>
+          <span id="custom-font-label" class="hint grow"></span>
+        </div>
+        <div class="row">
+          <span class="lbl">字体大小:</span>
+          <input id="font-size" type="number" min="8" max="200" value="24" class="num" />
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="font-bold" /> 粗体</label>
+          <label class="check"><input type="checkbox" id="font-italic" /> 斜体</label>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">文本框样式</h2>
+        <div class="row">
+          <span class="lbl">背景颜色:</span>
+          <input type="color" id="bg-color" value="#ffffff" />
+          <input type="range" id="bg-alpha" min="0" max="255" value="0" class="grow" title="不透明度" />
+          <span id="bg-alpha-val" class="hint">0</span>
+        </div>
+        <div class="row">
+          <span class="lbl">边框颜色:</span>
+          <input type="color" id="border-color" value="#000000" />
+        </div>
+        <div class="row">
+          <span class="lbl">边框宽度:</span>
+          <input id="border-width" type="number" min="0" max="10" value="0" class="num" />
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">操作</h2>
+        <button id="btn-add" class="btn btn-primary">添加文字框</button>
+        <button id="btn-clear" class="btn btn-danger">清空所有文字框</button>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">输出设置</h2>
+        <div class="row">
+          <span class="lbl">输出格式:</span>
+          <select id="out-format" class="grow">
+            <option>PNG</option>
+            <option>JPEG</option>
+            <option>BMP</option>
+            <option>TIFF</option>
+          </select>
+        </div>
+        <div class="row">
+          <span class="lbl">压缩质量:</span>
+          <input id="out-quality" type="number" min="1" max="100" value="100" class="num" />
+        </div>
+        <button id="btn-save" class="btn btn-success">保存图片</button>
+      </section>
+
+    </aside>
+
+    <!-- ============ 右侧画布 ============ -->
+    <main class="canvas-area" id="canvas-area">
+      <canvas id="stage"></canvas>
+      <div id="empty-tip" class="empty-tip">点击左侧「加载图片」开始<br />滚轮缩放：按住 Ctrl；平移：按住鼠标中键拖动</div>
+      <div id="view-hud" class="view-hud hidden"></div>
+    </main>
+  </div>
+
+  <!-- ============ 右键菜单 ============ -->
+  <div id="ctx-menu" class="ctx-menu hidden">
+    <div class="ctx-item" data-action="edit">编辑属性</div>
+    <div class="ctx-item ctx-danger" data-action="delete">删除</div>
+  </div>
+
+  <!-- ============ 编辑文字框模态对话框 ============ -->
+  <div id="edit-modal" class="modal-mask hidden">
+    <div class="modal">
+      <h3>编辑文字框</h3>
+      <div class="form-row">
+        <label>文字内容:</label>
+        <textarea id="edit-text" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <label>字体:</label>
+        <select id="edit-font-family" class="grow"></select>
+        <button id="edit-load-font" class="btn btn-small">TTF…</button>
+      </div>
+      <div class="form-row-inline">
+        <div class="form-row compact">
+          <label>字体大小:</label>
+          <input id="edit-font-size" type="number" min="8" max="200" value="24" class="num" />
+        </div>
+        <label class="check"><input type="checkbox" id="edit-bold" /> 粗体</label>
+        <label class="check"><input type="checkbox" id="edit-italic" /> 斜体</label>
+      </div>
+      <div class="form-row">
+        <label>背景颜色:</label>
+        <input type="color" id="edit-bg-color" />
+        <input type="range" id="edit-bg-alpha" min="0" max="255" value="0" />
+        <span id="edit-bg-alpha-val" class="hint">0</span>
+      </div>
+      <div class="form-row">
+        <label>边框颜色:</label>
+        <input type="color" id="edit-border-color" />
+      </div>
+      <div class="form-row">
+        <label>边框宽度:</label>
+        <input id="edit-border-width" type="number" min="0" max="10" value="0" class="num" />
+      </div>
+      <div class="modal-actions">
+        <button id="edit-ok" class="btn btn-primary">确定</button>
+        <button id="edit-cancel" class="btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- 顺序加载（file:// 下避免使用 ES module）；MathJax 输出纯矢量 SVG 公式，UTIF 解码输入 TIFF -->
+  <script src="../node_modules/mathjax-full/es5/tex-svg.js" charset="utf-8"></script>
+  <script src="../node_modules/utif/UTIF.js"></script>
+  <script src="image-encoders.js"></script>
+  <script src="latex.js"></script>
+  <script src="canvas-engine.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

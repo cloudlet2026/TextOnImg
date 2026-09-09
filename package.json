@@ -1,0 +1,53 @@
+{
+  "name": "textonimg-electron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TextOnImg - 图片文字/LaTeX 公式添加工具（Electron 重写版，原版为 PyQt5 + Pillow + matplotlib）",
+  "main": "main.js",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "dist:installer": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "mathjax-full": "^3.2.2",
+    "utif": "^3.1.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.textonimg.app",
+    "productName": "TextOnImg",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*",
+      "node_modules/mathjax-full/es5/tex-svg.js",
+      "node_modules/utif/**/*"
+    ],
+    "win": {
+      "icon": "assets/logo.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TextOnImg",
+      "deleteAppDataOnUninstall": false,
+      "language": "2052",
+      "artifactName": "TextOnImg-Setup-${version}.exe"
+    }
+  }
+}
