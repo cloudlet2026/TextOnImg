@@ -1,8 +1,8 @@
 {
   "name": "textonimg-electron",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "TextOnImg - 图片文字/LaTeX 公式添加工具（Electron 重写版，原版为 PyQt5 + Pillow + matplotlib）",
+  "description": "TextOnImg - 在图片上添加文字与 LaTeX 公式的 Windows 桌面工具（Electron）",
   "main": "main.js",
   "author": "",
   "license": "MIT",
